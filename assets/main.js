@@ -4,43 +4,105 @@
   var $ = function (s) { return document.querySelector(s); };
   var all = function (s) { return [].slice.call(document.querySelectorAll(s)); };
 
-  // المعرض: غطا كرتونة يقفل ويفتح على الصورة التالية
+  // المعرض: صورة كل 4 ثواني بحركتين بالتبادل، كراتين بتترص فوق بعض وباب عربية بيتفتح شريحة شريحة
   var show = $(".show"), stage = $(".stage"), slides = all(".slide"), dots = all(".dot"), pause = $(".pause");
   var calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var at = 0, busy = false, stopped = calm, hold = false;
-  function paint(n) {
-    slides.forEach(function (s, i) { s.classList.toggle("on", i === n); s.setAttribute("aria-hidden", i !== n); });
-    dots.forEach(function (d, i) { d.classList.toggle("on", i === n); });
-    at = n;
+  var cur = 0, turn = 0, timer, stopped = calm, held = false, visible = true, layer = null, zoom = null;
+  function run() {
+    clearTimeout(timer);
+    if (zoom) { if (stopped) zoom.pause(); else if (zoom.playState === "paused") zoom.play(); }
+    if (!stopped && !held && visible) timer = setTimeout(function () { go(cur + 1, 1); }, 4000);
   }
-  function go(n) {
-    if (busy || n === at) return;
-    if (calm) return paint(n);
-    busy = true;
-    stage.classList.add("shut");
-    setTimeout(function () {
-      paint(n);
-      stage.classList.remove("shut");
-      setTimeout(function () { busy = false; }, 450);
-    }, 520);
+  // تقطيع الصورة لأجزاء، كل جزء شايل مكانه منها
+  function cut(img, cols, rows) {
+    var w = stage.clientWidth, h = stage.clientHeight, look = getComputedStyle(img).transform, out = [];
+    layer = document.createElement("div"); layer.className = "fx"; layer.setAttribute("aria-hidden", "true");
+    for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) {
+      var x = Math.round(w * c / cols), y = Math.round(h * r / rows), d = document.createElement("div"), im = new Image();
+      d.style.cssText = "left:" + x + "px;top:" + y + "px;width:" + (Math.round(w * (c + 1) / cols) - x) + "px;height:" + (Math.round(h * (r + 1) / rows) - y) + "px";
+      im.alt = ""; im.src = img.currentSrc || img.src;
+      im.style.cssText = "left:" + -x + "px;top:" + -y + "px;width:" + w + "px;height:" + h + "px;transform:" + look;
+      d.appendChild(im); layer.appendChild(d); out.push({ el: d, r: r, c: c });
+    }
+    stage.appendChild(layer);
+    return out;
+  }
+  function boxes(img, dir) {
+    var cols = 4, rows = 3, h = stage.clientHeight, last;
+    cut(img, cols, rows).forEach(function (t) {
+      var k = (rows - 1 - t.r) * cols + (dir > 0 ? cols - 1 - t.c : t.c);
+      var a = t.el.animate([
+        { transform: "translateY(" + -(h * (t.r + 1) / rows + 40) + "px) rotate(" + (k % 2 ? 7 : -7) + "deg)", easing: "cubic-bezier(.5,0,.8,.6)" },
+        { transform: "none", offset: .7, easing: "ease-out" },
+        { transform: "translateY(-7px)", offset: .84, easing: "ease-in" },
+        { transform: "none" }], { duration: 520, delay: k * 55, fill: "both" });
+      if (k === cols * rows - 1) last = a;
+    });
+    return last;
+  }
+  function door(img) {
+    var rows = 8, last;
+    cut(img, 1, rows).forEach(function (t) {
+      t.el.style.transformOrigin = "50% 0";
+      var a = t.el.animate([{ transform: "none", opacity: 1 }, { transform: "rotateX(60deg)", opacity: 1, offset: .7 }, { transform: "rotateX(90deg)", opacity: 0 }],
+        { duration: 460, delay: (rows - 1 - t.r) * 75, easing: "ease-in", fill: "both" });
+      if (t.r === 0) last = a;
+    });
+    return last;
+  }
+  // تقريب هادي للصورة المعروضة
+  function drift() {
+    if (calm || !slides[cur].animate) return;
+    zoom = slides[cur].animate([{ transform: "none" }, { transform: "scale(1.05)" }], { duration: 5200, easing: "linear", fill: "forwards" });
+    if (stopped) zoom.pause();
+  }
+  function go(n, dir) {
+    var old = cur, before = zoom, end, mine;
+    cur = (n + slides.length) % slides.length;
+    var now = slides[cur], prev = slides[old];
+    if (layer) { layer.remove(); layer = null; }
+    zoom = null;
+    slides.forEach(function (s, i) {
+      s.classList.toggle("on", i === cur); s.classList.toggle("was", i === old && old !== cur); s.classList.remove("wait");
+      s.setAttribute("aria-hidden", i !== cur);
+      // إلغاء أي تقريب باقي من صورة قديمة، ما عدا الصورة الخارجة
+      if (i !== old && s.getAnimations) s.getAnimations().forEach(function (a) { a.cancel(); });
+    });
+    dots.forEach(function (d, i) { d.classList.toggle("on", i === cur); if (i === cur) d.setAttribute("aria-current", "true"); else d.removeAttribute("aria-current"); });
+    if (old !== cur && !calm && now.animate) {
+      if (!now.complete || !now.naturalWidth) end = now.animate([{ opacity: 0 }, { opacity: 1 }], 500);
+      else if (turn++ % 2 === 0) { now.classList.add("wait"); end = boxes(now, dir); }
+      else end = door(prev);
+      if (before) before.pause();
+      mine = layer;
+      end.onfinish = function () {
+        if (slides[cur] !== now || layer !== mine) return;
+        if (before) before.cancel();
+        now.classList.remove("wait"); prev.classList.remove("was");
+        if (mine) { mine.remove(); layer = null; }
+        drift();
+      };
+    } else { if (before) before.cancel(); drift(); }
+    run();
   }
   slides.forEach(function (s) { s.loading = "eager"; });
-  dots.forEach(function (d, i) { d.addEventListener("click", function () { go(i); }); });
+  dots.forEach(function (d, i) { d.addEventListener("click", function () { if (i !== cur) go(i, i > cur ? 1 : -1); }); });
   function setPause() {
     pause.setAttribute("aria-pressed", stopped);
     pause.setAttribute("aria-label", stopped ? "تشغيل الحركة" : "إيقاف الحركة");
   }
-  pause.addEventListener("click", function () { stopped = !stopped; setPause(); });
+  pause.addEventListener("click", function () { stopped = !stopped; setPause(); run(); });
   setPause();
-  stage.addEventListener("mouseenter", function () { hold = true; });
-  stage.addEventListener("mouseleave", function () { hold = false; });
-  var x0 = null;
-  show.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; }, { passive: true });
-  show.addEventListener("touchend", function (e) {
+  show.addEventListener("focusin", function (e) { if (e.target.matches(":focus-visible")) { held = true; run(); } });
+  show.addEventListener("focusout", function () { held = false; run(); });
+  var x0 = 0;
+  stage.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+  stage.addEventListener("touchend", function (e) {
     var d = e.changedTouches[0].clientX - x0;
-    if (Math.abs(d) > 40) go((at + (d > 0 ? 1 : slides.length - 1)) % slides.length);
+    if (Math.abs(d) > 40) go(cur + (d > 0 ? 1 : -1), d > 0 ? 1 : -1);
   });
-  setInterval(function () { if (!stopped && !hold && !document.hidden) go((at + 1) % slides.length); }, 4500);
+  new IntersectionObserver(function (es) { visible = es[0].isIntersecting; run(); }).observe(stage);
+  go(0, 1);
 
   // تكبير الصور
   var dlg = $("#dlg"), big = dlg.querySelector("img");

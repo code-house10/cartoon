@@ -30,12 +30,9 @@ h3{font-size:1.15rem;font-weight:700}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,634px);gap:56px;align-items:center}
 .show{order:2}
 .stage{position:relative;aspect-ratio:634/396;overflow:hidden;background:#fff}
-.slide{position:absolute;inset:0;width:100%;height:100%;opacity:0}.slide.on{opacity:1}
-.flap{position:absolute;inset-inline:0;height:50.5%;background:var(--kraft);transform:scaleY(0);transition:transform .42s cubic-bezier(.6,0,.3,1)}
-.flap.up{top:0;transform-origin:top;background:#d1965e}.flap.dn{bottom:0;transform-origin:bottom}
-.flap::after{content:"";position:absolute;inset-inline:0;height:16px;background:#efe3c4;opacity:.75}
-.flap.up::after{bottom:0}.flap.dn::after{top:0}
-.shut .flap{transform:scaleY(1)}
+.slide{position:absolute;inset:0;width:100%;height:100%;visibility:hidden;transform-origin:0 100%}
+.slide.was{z-index:1;visibility:visible}.slide.on{z-index:2;visibility:visible}.slide.wait{visibility:hidden}
+.fx{position:absolute;inset:0;z-index:3;perspective:900px;pointer-events:none}.fx div{position:absolute;overflow:hidden}.fx img{position:absolute;max-width:none;transform-origin:0 100%}
 .ctrl{display:flex;justify-content:center;align-items:center;gap:2px;margin-top:10px}
 .ctrl button{width:36px;height:36px;border:0;background:none;cursor:pointer;display:grid;place-items:center;padding:0}
 .dot::before{content:"";width:22px;height:5px;background:#7f95b3}.dot.on::before{background:#fff}
@@ -149,7 +146,7 @@ footer .wrap{flex-direction:column;align-items:flex-start}
 .bar{position:fixed;inset:auto 0 0;z-index:30;display:grid;grid-template-columns:1fr 1fr;background:var(--red);color:#fff}
 .bar a{display:flex;align-items:center;justify-content:center;gap:8px;height:62px;font-weight:700;font-size:1.05rem}.bar a+a{background:var(--navy)}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.tick div{animation:none}.flap,.zoom img{transition:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.tick div{animation:none}.zoom img{transition:none}}
 @media(max-width:350px){.acts,.label .acts{flex-wrap:wrap}.acts .btn{flex-basis:100%}.bar a{font-size:.95rem}.logo svg{display:none}.fc{flex-wrap:wrap;gap:0 24px}}
 
 /* روح القالب: خطوط مائلة، أزرار دائرية الأطراف، صور بحواف ناعمة */
