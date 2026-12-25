@@ -162,12 +162,27 @@ gtag("config", "G-2RK9DGB08C", {"googlesitekit_post_type":"page"});
 			</head>
 
 <body itemtype='https://schema.org/WebPage' itemscope='itemscope' class="rtl wp-singular page-template-default page page-id-109 wp-custom-logo wp-embed-responsive wp-theme-astra ast-desktop ast-page-builder-template ast-no-sidebar astra-4.14.5 ast-single-post ast-inherit-site-logo-transparent ast-hfb-header elementor-default elementor-kit-24 elementor-page elementor-page-109">
+<!-- Preloader خفيف: CSS فقط + يُحذف عند load -->
+<style id="rp-preloader-css">
+#rp-preloader{position:fixed;inset:0;z-index:99999;background:#08182B;display:flex;align-items:center;justify-content:center;transition:opacity .25s ease}
+#rp-preloader.rp-done{opacity:0;pointer-events:none}
+#rp-preloader i{width:46px;height:46px;border:4px solid rgba(255,255,255,.18);border-top-color:#E65100;border-radius:50%;animation:rp-spin .7s linear infinite}
+@keyframes rp-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#rp-preloader i{animation:none}}
+</style>
+<div id="rp-preloader"><i></i></div>
+<script data-cfasync="false">
+(function(){var p=document.getElementById('rp-preloader');if(!p)return;
+var gone=false;function hide(){if(gone)return;gone=true;p.className='rp-done';setTimeout(function(){p.remove();var s=document.getElementById('rp-preloader-css');if(s)s.remove();},300);}
+if(document.readyState==='complete')hide();else window.addEventListener('load',hide);
+setTimeout(hide,3000);})();
+</script>
+<noscript><style>#rp-preloader{display:none}</style></noscript>
+
 			<script data-cfasync="false">
 			(function(){var mq=window.matchMedia('(max-width:921.98px)');function apply(isMobile){var b=document.body.classList;if(isMobile){b.add('ast-header-break-point');b.remove('ast-desktop');}else{b.remove('ast-header-break-point');b.add('ast-desktop');}}apply(mq.matches);if(mq.addEventListener){mq.addEventListener('change',function(e){apply(e.matches);});}else if(mq.addListener){mq.addListener(function(e){apply(e.matches);});}})();
 			</script>
 			
-<a class="skip-link screen-reader-text" href="#content">
-		تخطي إلى المحتوى</a>
 
 <div class="hfeed site" id="page">
 			<header class="site-header header-main-layout-1 ast-primary-menu-enabled ast-hide-custom-menu-mobile ast-builder-menu-toggle-icon ast-mobile-header-inline" id="masthead" itemtype="https://schema.org/WPHeader" itemscope="itemscope" itemid="#masthead">
