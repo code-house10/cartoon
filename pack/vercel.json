@@ -1,0 +1,6 @@
+{
+  "redirects": [
+    { "source": "/index.htm", "destination": "/", "permanent": true },
+    { "source": "/:path*/index.htm", "destination": "/:path*/", "permanent": true }
+  ]
+}
